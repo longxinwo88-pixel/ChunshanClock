@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f1"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="春山时钟">
+<link rel="manifest" href="./clock.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><link rel="icon" href="./icon.png">
+<title>春山时钟</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f1;color:#143832;margin:0;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--green:#116451;--gray:#526f66}
+main{max-width:550px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+header,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin:0 2px 18px}h1{font-size:21px;margin:0;display:flex;align-items:center;gap:10px;letter-spacing:.04em}img{border-radius:10px}
+button,select,input{font:inherit;touch-action:manipulation;color:var(--green);border:none;border-radius:12px;-webkit-appearance:none;appearance:none;cursor:pointer;background:#eef3ef;padding:10px 12px;min-height:43px}
+button{font-weight:600}button:active{opacity:.72}button[aria-pressed=true],#start{background:var(--green);color:#fff}
+header button{background:#dfeee6;font-size:14px;min-height:38px}
+.hero{isolation:isolate;position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(150deg,#164d41,#0a312f);color:white;padding:20px 19px 15px;text-align:center;font-variant-numeric:tabular-nums}
+.hero svg{position:absolute;inset:auto 0 0;width:100%;z-index:-1}.hero .line{font-size:13px;color:#c5e6d9}
+#status:before{content:"";background:#fdc678;width:8px;height:8px;border-radius:10px;display:inline-block;margin-right:7px}.active #status:before{background:#9ef1ba}
+#readout{font-size:clamp(29px,11.4vw,62px);margin:22px 0 10px;white-space:nowrap;font-weight:600;letter-spacing:-.035em;line-height:1.15}
+#ms{font-size:.62em;color:#a8edc7;letter-spacing:0}#small{font-size:14px;color:#d7f6e6;margin:0 0 20px}
+.track{height:12px;background:repeating-linear-gradient(to right,#a6caba70 0 2px,transparent 2px 2%);mask-image:linear-gradient(black,black)}
+.track div{height:100%;background:repeating-linear-gradient(to right,#a4efc3 0 2px,transparent 2px 2%);transform-origin:left}.arrived{background:#aa4a20}
+.row{margin-top:12px}.row button{flex:1;background:white}.row button[aria-pressed=true]{background:#d8eade;color:#135944}
+section,details{margin:14px 0;background:white;border-radius:20px;padding:17px}
+h2{font-size:17px;margin:0}#goal{color:var(--green);font-weight:600;font-variant-numeric:tabular-nums}
+#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+#presets button{font-size:15px;padding:8px 0}
+.field{min-height:53px;border-top:1px solid #eaf0ec;font-size:15px}
+input,select{font-size:16px;text-align:center;padding:7px;min-height:36px}input{width:75px}
+input[type=checkbox]{width:44px;min-height:26px;height:26px;position:relative;margin:0;background:#c7d4cf;border-radius:20px}
+input[type=checkbox]:checked{background:#14715f}input[type=checkbox]:after{content:"";width:20px;height:20px;border-radius:50%;background:white;position:absolute;left:3px;top:3px}input[type=checkbox]:checked:after{left:21px}
+#custom{margin-bottom:14px}#custom select{flex:1;min-width:0}
+#start{width:100%;font-size:18px;padding:15px;border-radius:15px}.active #start{background:#893e25}
+p,footer{color:var(--gray);font-size:13px;line-height:1.7;margin:8px 0}#message{margin:10px 0 0;text-align:center}
+details{margin:12px 0}summary{cursor:pointer;font-size:15px;font-weight:600}a{color:var(--green)}footer{text-align:center}footer a{display:inline-block;padding:6px 9px} [hidden]{display:none!important}
+@media(display-mode:standalone){#install{display:none}}
+@media(max-width:355px){.hero{padding:16px 12px}main{padding-inline:10px}header button{padding:7px}h1{font-size:19px}#readout{font-size:11vw}}
+</style></head>
+<body><main>
+<header><h1><img src="./icon.png" alt="" width="37" height="37">春山时钟</h1><button id="zone">北京时间 ⇄</button></header>
+<div class="hero" id="hero">
+<svg viewBox="0 0 400 160" aria-hidden="true"><circle cx="325" cy="52" r="26" fill="#fac47b" opacity=".16"/><path fill="#32715f" opacity=".46" d="M0 95L63 44 111 81 162 61 225 86 300 28 350 75 400 54V160H0Z"/><path fill="#194c42" d="M0 103L80 86 108 98 208 62 271 108 365 64 400 84V160H0Z"/><path fill="#0d3834" d="M0 140L64 116 121 130 220 99 279 124 345 102 400 124V160H0Z"/></svg>
+<div class="line"><span id="date"></span><span id="status">未开始</span></div>
+<div id="readout"><span id="clock">00:00:00</span><span id="ms">.000</span></div>
+<div id="small">正在读取设备时间</div><div class="track"><div id="bar"></div></div></div>
+<div class="row"><button id="wall" aria-pressed="true">显示时钟</button><button id="count" aria-pressed="false">显示倒计时</button></div>
+<section><div class="line"><h2>提醒目标</h2><span id="goal"></span></div>
+<div id="presets"><button>1 分</button><button>5 分</button><button>10 分</button><button>半点</button><button>整点</button><button>指定</button></div>
+<div id="custom" class="line" hidden><select aria-label="时" id="hour"></select>时<select aria-label="分" id="minute"></select>分<select aria-label="秒" id="second"></select>秒</div>
+<label class="line field">提前提醒<span><input id="lead" type="number" min="0" max="30000" inputmode="numeric" value="0"> 毫秒</span></label>
+<label class="line field">最后 3 秒和到时提示音<input type="checkbox" id="sound" checked></label>
+<label class="line field">到时后重复<input type="checkbox" id="repeat"></label>
+<button id="start">开始提醒</button><p id="message" role="status"></p></section>
+<details id="install" open><summary>添加到 iPhone 或 iPad 主屏幕</summary><p>用 Safari 打开此页，轻点「共享」→「添加到主屏幕」。如果有「作为网页 App 打开」，请开启它，再点「添加」。</p></details>
+<details><summary>怎么用？</summary><p>点右上角切换北京时间与设备本地时区。选「1 分」对齐下一个整分，「半点」对齐每小时的 00 和 30 分。「指定」可选时、分、秒，开启重复后每天提醒。提前 0.2 秒请填 200。</p><p>选好后点「开始提醒」，听到短音表示声音已启用。运行中更改目标、提前量或时区会重新计算。切换显示方式不改变提醒。</p></details>
+<footer>使用设备时钟。请保持页面在前台，锁屏或切换应用可能漏报。<br><a href="./ChunshanClock-1.0.0.apk" download>下载安卓 APK</a><a href="./Guide-Android.pdf">安卓图解指南</a><a href="https://github.com/longxinwo88-pixel/ChunshanClock">GitHub</a></footer>
+</main><script src="./clock.js"></script></body></html>
